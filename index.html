@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Цвета осадков — ОГЭ по химии</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:520px;padding:16px;background:#f7f9fc;color:#14213d;font:16px/1.4 system-ui,sans-serif}
+h1{margin:4px 0;font-size:1.7rem;text-align:center}
+h2{font-size:1.05rem;margin:22px 0 6px}
+button{font:inherit;color:inherit;cursor:pointer;background:#fff;border:2px solid #14213d;border-radius:10px;padding:9px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{padding:5px 11px;border:1.5px solid #1446d8;border-radius:999px;font-size:.85rem;color:#1446d8}
+.chip[aria-pressed=true]{background:#1446d8;color:#fff}
+button:focus-visible,.card:focus-visible{outline:3px solid #e8590c;outline-offset:2px}
+.cnt{text-align:center}
+.card{height:360px;perspective:900px;cursor:pointer;margin:10px 0}
+.in{position:relative;height:100%;transition:transform .6s;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.card.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s .3s;background:#fff;border:2px solid #c5cfe0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+.back{transform:rotateY(180deg)}
+.card:not(.on) .back,.card.on .face:not(.back){visibility:hidden}
+.f{font-size:2.6rem;font-weight:700}.name{font-weight:700;font-size:1.15rem}.q,.sub{color:#52607a;margin-top:8px}
+.tube{position:relative;width:54px;height:140px;border:3px solid #52607a;border-top-width:7px;border-radius:4px 4px 27px 27px;overflow:hidden;background:#dceafb;margin-bottom:14px;flex:none}
+.ppt{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c);box-shadow:0 -1px 0 #0005}
+.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--c);top:-10px;box-shadow:0 0 0 1px #0004}
+.on .ppt{animation:rise 1.6s .5s forwards}
+.on .dot{animation:fall 1.1s .3s ease-in 2}
+@keyframes rise{to{height:42%}}@keyframes fall{from{top:5px}to{top:120px}}
+.nav{display:flex;gap:8px}.nav button{flex:1;padding:14px}
+#know{background:#087f3e;border-color:#087f3e;color:#fff}
+.row{display:flex;align-items:center;width:100%;gap:8px;padding:9px 6px;border:0;border-bottom:1px solid #d5dcea;border-radius:0;background:none;text-align:left}
+.row b{min-width:4.6em}.row .n{flex:1;color:#52607a;font-size:.9rem}.row .c{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:.9rem}
+.c{font-weight:700}.c{padding:2px 11px;border-radius:999px;color:#14213d}
+.c.b{background:#dbe9ff;color:#1b5fd1}.c.g{background:#d9f0d9;color:#2c7a2c}.c.r{background:#fde0d0;color:#a0410d}.c.w{background:#e6e9ef;color:#14213d}.c.y{background:#fdeebd;color:#85590a}
+.ok{color:#087f3e;width:1em}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.on .dot{animation:none}.on .ppt{animation:none;height:42%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// формула, название, цвет (слово), оттенок, раздел
+const D=[
+["Cu(OH)₂","гидроксид меди(II)","голубой","#1fa2ff","Гидроксиды"],
+["Fe(OH)₂","гидроксид железа(II)","болотно-зелёный","#6b7a3a","Гидроксиды"],
+["Fe(OH)₃","гидроксид железа(III)","бурый","#a0410d","Гидроксиды"],
+["Al(OH)₃","гидроксид алюминия","белый","#fff","Гидроксиды"],
+["Zn(OH)₂","гидроксид цинка","белый","#fff","Гидроксиды"],
+["Mg(OH)₂","гидроксид магния","белый","#fff","Гидроксиды"],
+["H₂SiO₃","кремниевая кислота","белый","#fff","Кислоты"],
+["CaF₂","фторид кальция","белый","#fff","Фториды"],
+["MgF₂","фторид магния","белый","#fff","Фториды"],
+["AgCl","хлорид серебра","белый","#fff","Хлориды"],
+["PbCl₂","хлорид свинца(II)","белый","#fff","Хлориды"],
+["AgBr","бромид серебра","светло-жёлтый","#f5e9a3","Бромиды"],
+["PbBr₂","бромид свинца(II)","белый","#fff","Бромиды"],
+["AgI","иодид серебра","жёлтый","#ffd60a","Иодиды"],
+["CuS","сульфид меди(II)","чёрный","#111","Сульфиды"],
+["FeS","сульфид железа(II)","чёрный","#111","Сульфиды"],
+["PbS","сульфид свинца(II)","чёрный","#111","Сульфиды"],
+["Ag₂S","сульфид серебра","чёрный","#111","Сульфиды"],
+["ZnS","сульфид цинка","белый","#fff","Сульфиды"],
+["BaSO₃","сульфит бария","белый","#fff","Сульфиты"],
+["CaSO₃","сульфит кальция","белый","#fff","Сульфиты"],
+["BaSO₄","сульфат бария","белый","#fff","Сульфаты"],
+["PbSO₄","сульфат свинца(II)","белый","#fff","Сульфаты"],
+["CaSO₄","сульфат кальция","белый","#fff","Сульфаты"],
+["CaCO₃","карбонат кальция","белый","#fff","Карбонаты"],
+["BaCO₃","карбонат бария","белый","#fff","Карбонаты"],
+["MgCO₃","карбонат магния","белый","#fff","Карбонаты"],
+["Ag₃PO₄","фосфат серебра","жёлтый","#ffd60a","Фосфаты"],
+["Ca₃(PO₄)₂","фосфат кальция","белый","#fff","Фосфаты"],
+["Ba₃(PO₄)₂","фосфат бария","белый","#fff","Фосфаты"],
+["Li₃PO₄","фосфат лития","белый","#fff","Фосфаты"]];
+const PILL={"белый":"w","голубой":"b","болотно-зелёный":"g","бурый":"r","светло-жёлтый":"y","жёлтый":"y"};
+const CATS=[...new Set(D.map(d=>d[4]))];
+const S=[["Все осадки",()=>D],["Только невыученные",()=>D.filter(d=>!done.has(d[0]))],["Случайные 10",()=>[...D].sort(()=>Math.random()-.5).slice(0,10)],...CATS.map(c=>[c,()=>D.filter(d=>d[4]===c)])];
+const KEY="osadki-oge",app=document.getElementById("app"),el=id=>document.getElementById(id);
+let done=new Set(),deck=D,pos=0,cur=0;
+try{done=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const tube=c=>`<div class="tube" style="--c:${c}"><div class="ppt"></div>${[10,30,18,38,6].map((x,i)=>`<i class="dot" style="left:${x}px;animation-delay:${i*.18}s"></i>`).join("")}</div>`;
+function pick(i,p=0){cur=i;deck=S[i][1]();pos=p;show()}
+const go=d=>{pos=(pos+d+deck.length)%deck.length;show()};
+function show(){
+  const sel=`<div class="chips">${S.map((x,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===cur}">${x[0]}</button>`).join("")}</div>`;
+  let body='<p>Здесь пусто. Выбери другой раздел.</p><button id="reset">Сбросить все отметки</button>';
+  if(deck.length){
+    const [f,n,w,c]=deck[pos];
+    body=`<div class="cnt">${pos+1} из ${deck.length}${done.has(f)?" · ✓ выучено":""}</div>
+    <div class="card" tabindex="0" role="button" aria-label="Перевернуть"><div class="in"><div class="face"><div class="f">${f}</div><div class="sub">${n}</div><div class="q">нажми, чтобы увидеть цвет</div></div><div class="face back">${tube(c)}<div class="name">${w}</div><div class="sub">${f}</div></div></div></div>
+    <div class="nav" style="margin-bottom:8px"><button id="prev">← Назад</button><button id="next">Следующая →</button></div>
+    ${cur===2?'<button id="more" style="width:100%;margin-bottom:8px;border-color:#1446d8;color:#1446d8">Ещё случайные 10</button>':""}
+    <div class="nav"><button id="again">Ещё повторю</button><button id="know">Знаю ✓</button></div>`;
+  }
+  let last="";
+  const list=D.map((d,i)=>{const h=d[4]!==last?`<h2>${last=d[4]}</h2>`:"";return h+`<button class="row" data-i="${i}"><span class="ok">${done.has(d[0])?"✓":""}</span><b>${d[0]}</b><span class="n">${d[1]}</span><span class="c ${PILL[d[2]]||''}">${d[2][0].toUpperCase()+d[2].slice(1)}</span></button>`}).join("");
+  app.innerHTML=`<h1>Цвета осадков</h1>${sel}${body}<h2 style="font-size:1.3rem;margin-top:30px">Все вещества (${D.length})</h2>${list}`;
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>pick(+b.dataset.s));
+  app.querySelectorAll(".row").forEach(b=>b.onclick=()=>{pick(0,+b.dataset.i);window.scrollTo({top:0,behavior:"smooth"})});
+  if(!deck.length){el("reset").onclick=()=>{done.clear();save();pick(0)};return}
+  const card=app.querySelector(".card"),f=deck[pos][0];
+  card.onclick=()=>card.classList.toggle("on");
+  card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();card.click()}};
+  const mark=y=>{y?done.add(f):done.delete(f);save();if(y&&cur===1){deck=deck.filter(d=>d[0]!==f);pos=deck.length?pos%deck.length:0;show()}else go(1)};
+  if(cur===2)el("more").onclick=()=>pick(2);el("prev").onclick=()=>go(-1);el("next").onclick=()=>go(1);el("know").onclick=()=>mark(true);el("again").onclick=()=>mark(false);
+}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||!deck.length)return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+pick(0);
+</script>
+</body>
+</html>
