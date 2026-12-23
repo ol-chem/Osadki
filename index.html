@@ -36,6 +36,15 @@ button:focus-visible,.card:focus-visible{outline:3px solid #e8590c;outline-offse
 .c.b{background:#dbe9ff;color:#1b5fd1}.c.g{background:#d9f0d9;color:#2c7a2c}.c.r{background:#fde0d0;color:#a0410d}.c.w{background:#e6e9ef;color:#14213d}.c.y{background:#fdeebd;color:#85590a}
 .ok{color:#087f3e;width:1em}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.on .dot{animation:none}.on .ppt{animation:none;height:42%}}
+.hint{text-align:center;color:#52607a;font-size:.85rem;margin:0 0 12px}
+.prog{margin:6px 0 4px;text-align:center;font-size:.9rem;color:#52607a}
+.bar{height:10px;background:#dfe5f0;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#087f3e;border-radius:99px;transition:width .4s}
+details{margin-top:26px;border-top:2px solid #14213d}
+summary{cursor:pointer;font-weight:700;padding:14px 4px;list-style:none}
+summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+summary::-webkit-details-marker{display:none}
+.chip.ref{font-size:1.05rem;padding:8px 16px;font-weight:600;border-color:#c2410c;color:#c2410c}.chip.ref[aria-pressed=true]{background:#c2410c;color:#fff}
 </style>
 </head>
 <body>
@@ -76,39 +85,42 @@ const D=[
 ["Li₃PO₄","фосфат лития","белый","#fff","Фосфаты"]];
 const PILL={"белый":"w","голубой":"b","болотно-зелёный":"g","бурый":"r","светло-жёлтый":"y","жёлтый":"y"};
 const CATS=[...new Set(D.map(d=>d[4]))];
-const S=[["Все осадки",()=>D],["Только невыученные",()=>D.filter(d=>!done.has(d[0]))],["Случайные 10",()=>[...D].sort(()=>Math.random()-.5).slice(0,10)],...CATS.map(c=>[c,()=>D.filter(d=>d[4]===c)])];
+const S=[["Все осадки",()=>D],["Цветные",()=>D.filter(d=>d[2]!=="белый")],["Гидроксиды",()=>D.filter(d=>d[4]==="Гидроксиды")],["Невыученные",()=>D.filter(d=>!done.has(d[0]))],["Случайные 10",()=>[...D].sort(()=>Math.random()-.5).slice(0,10)],["Шпаргалка: все вещества",()=>D]];
 const KEY="osadki-oge",app=document.getElementById("app"),el=id=>document.getElementById(id);
-let done=new Set(),deck=D,pos=0,cur=0;
+let listOpen=false,done=new Set(),deck=D,pos=0,cur=0;
 try{done=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
 const tube=c=>`<div class="tube" style="--c:${c}"><div class="ppt"></div>${[10,30,18,38,6].map((x,i)=>`<i class="dot" style="left:${x}px;animation-delay:${i*.18}s"></i>`).join("")}</div>`;
 function pick(i,p=0){cur=i;deck=S[i][1]();pos=p;show()}
 const go=d=>{pos=(pos+d+deck.length)%deck.length;show()};
 function show(){
-  const sel=`<div class="chips">${S.map((x,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===cur}">${x[0]}</button>`).join("")}</div>`;
+  const sel=`<div class="chips">${S.map((x,i)=>`${i===5?'<span style="flex-basis:100%;height:0"></span>':""}<button class="chip${i===5?" ref":""}" data-s="${i}" aria-pressed="${i===cur}">${x[0]}</button>`).join("")}</div>`;
   let body='<p>Здесь пусто. Выбери другой раздел.</p><button id="reset">Сбросить все отметки</button>';
   if(deck.length){
     const [f,n,w,c]=deck[pos];
     body=`<div class="cnt">${pos+1} из ${deck.length}${done.has(f)?" · ✓ выучено":""}</div>
-    <div class="card" tabindex="0" role="button" aria-label="Перевернуть"><div class="in"><div class="face"><div class="f">${f}</div><div class="sub">${n}</div><div class="q">нажми, чтобы увидеть цвет</div></div><div class="face back">${tube(c)}<div class="name">${w}</div><div class="sub">${f}</div></div></div></div>
+    <div class="card" tabindex="0" role="button" aria-label="Перевернуть"><div class="in"><div class="face"><div class="f">${f}</div><div class="sub">${n}</div></div><div class="face back">${tube(c)}<div class="name">${w}</div><div class="sub">${f}</div></div></div></div>
+    <div class="hint">Нажми на карточку, чтобы перевернуть</div>
     <div class="nav" style="margin-bottom:8px"><button id="prev">← Назад</button><button id="next">Следующая →</button></div>
-    ${cur===2?'<button id="more" style="width:100%;margin-bottom:8px;border-color:#1446d8;color:#1446d8">Ещё случайные 10</button>':""}
+    ${cur===4?'<button id="more" style="width:100%;margin-bottom:8px;border-color:#1446d8;color:#1446d8">Ещё случайные 10</button>':""}
     <div class="nav"><button id="again">Ещё повторю</button><button id="know">Знаю ✓</button></div>`;
   }
   let last="";
   const list=D.map((d,i)=>{const h=d[4]!==last?`<h2>${last=d[4]}</h2>`:"";return h+`<button class="row" data-i="${i}"><span class="ok">${done.has(d[0])?"✓":""}</span><b>${d[0]}</b><span class="n">${d[1]}</span><span class="c ${PILL[d[2]]||''}">${d[2][0].toUpperCase()+d[2].slice(1)}</span></button>`}).join("");
-  app.innerHTML=`<h1>Цвета осадков</h1>${sel}${body}<h2 style="font-size:1.3rem;margin-top:30px">Все вещества (${D.length})</h2>${list}`;
+  app.innerHTML=`<h1>Цвета осадков</h1><div class="prog"><span>Выучено ${done.size} из ${D.length}</span><div class="bar"><i style="width:${100*done.size/D.length}%"></i></div></div>${sel}${cur===5?list:body}`;
   app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>pick(+b.dataset.s));
   app.querySelectorAll(".row").forEach(b=>b.onclick=()=>{pick(0,+b.dataset.i);window.scrollTo({top:0,behavior:"smooth"})});
+  if(cur===5)return;
   if(!deck.length){el("reset").onclick=()=>{done.clear();save();pick(0)};return}
   const card=app.querySelector(".card"),f=deck[pos][0];
   card.onclick=()=>card.classList.toggle("on");
   card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();card.click()}};
-  const mark=y=>{y?done.add(f):done.delete(f);save();if(y&&cur===1){deck=deck.filter(d=>d[0]!==f);pos=deck.length?pos%deck.length:0;show()}else go(1)};
-  if(cur===2)el("more").onclick=()=>pick(2);el("prev").onclick=()=>go(-1);el("next").onclick=()=>go(1);el("know").onclick=()=>mark(true);el("again").onclick=()=>mark(false);
+  const mark=y=>{y?done.add(f):done.delete(f);save();if(y&&cur===3){deck=deck.filter(d=>d[0]!==f);pos=deck.length?pos%deck.length:0;show()}else go(1)};
+  if(cur===4)el("more").onclick=()=>pick(4);el("prev").onclick=()=>go(-1);el("next").onclick=()=>go(1);el("know").onclick=()=>mark(true);el("again").onclick=()=>mark(false);
 }
-document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||!deck.length)return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
-pick(0);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||!deck.length||cur===5)return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+const fresh=D.map((d,i)=>i).filter(i=>!done.has(D[i][0])),pool=fresh.length?fresh:D.map((d,i)=>i);
+pick(0,pool[Math.random()*pool.length|0]);
 </script>
 </body>
 </html>
